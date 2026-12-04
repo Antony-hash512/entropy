@@ -593,6 +593,17 @@
       cursor: not-allowed;
     }
 
+    .field-warning {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger);
+      min-height: 1.1em;
+    }
+
+    .field-warning[hidden] {
+      display: none;
+    }
+
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border-subtle);
@@ -638,14 +649,93 @@
     }
 
     .row-hex {
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--ctrl-active-text);
-      text-align: right;
       white-space: nowrap;
       width: 1%;
-      user-select: all;
+    }
+
+    .hex-edit {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .hex-input {
+      padding: 0.35rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ctrl-active-text);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      min-width: 0;
+      transition: border-color var(--transition);
+    }
+
+    .hex-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    .row-hex-input {
+      width: 9ch;
+      text-align: right;
+    }
+
+    .total-hex-edit .hex-input {
+      flex: 1 1 auto;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .hex-btn {
+      padding: 0.35rem 0.6rem;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter var(--transition), opacity var(--transition), background-color var(--transition);
+    }
+
+    .total-hex-edit .hex-btn {
+      padding: 0.58rem 0.85rem;
+      font-size: 0.84rem;
+    }
+
+    .hex-apply {
+      background: var(--accent-gradient);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .hex-cancel {
+      background: var(--bg-pill);
+      color: var(--text-main);
+    }
+
+    .hex-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    .hex-btn:disabled {
+      background: var(--bg-pill);
+      border-color: var(--border-subtle);
+      color: var(--text-dim);
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hex-apply.invalid,
+    .hex-apply.invalid:disabled {
+      background: var(--danger-solid);
+      border-color: var(--danger-solid);
+      color: #ffffff;
+      opacity: 1;
+      cursor: not-allowed;
     }
 
     .total-section {
@@ -659,20 +749,6 @@
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-muted);
-    }
-
-    .total-hex {
-      display: block;
-      padding: 0.75rem 0.9rem;
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-main);
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      word-break: break-all;
-      user-select: all;
     }
   </style>
 </head>
@@ -795,6 +871,7 @@
             <input type="text" inputmode="numeric" id="input-total" autocomplete="off">
             <button type="button" class="apply-btn" id="btn-apply-total" data-i18n="applyBtn" disabled>Apply</button>
           </div>
+          <span class="field-warning" id="total-warning" data-i18n="tailWarning" hidden>Reducing the count will erase the trailing bits</span>
         </div>
         <div class="field">
           <label for="input-per-row" data-i18n="perRowLabel">Checkboxes per row</label>
@@ -810,7 +887,11 @@
 
       <div class="total-section">
         <label class="total-label" for="total-hex" data-i18n="totalHexLabel">Full result (hex)</label>
-        <output class="total-hex" id="total-hex" aria-live="polite"></output>
+        <div class="hex-edit total-hex-edit">
+          <input type="text" class="hex-input" id="total-hex" autocomplete="off" spellcheck="false">
+          <button type="button" class="hex-btn hex-apply" id="btn-total-apply" data-i18n="applyBtn" disabled>Apply</button>
+          <button type="button" class="hex-btn hex-cancel" id="btn-total-cancel" data-i18n="cancelBtn" disabled>Cancel</button>
+        </div>
       </div>
     </main>
     <!-- === MAIN CONTENT END === -->
@@ -866,6 +947,8 @@
         heroSubtitle: 'Enter manual binary entropy with checkboxes and convert rows and the full bit sequence to hexadecimal.',
         totalLabel: 'Total checkboxes',
         applyBtn: 'Apply',
+        cancelBtn: 'Cancel',
+        tailWarning: 'Reducing the count will erase the trailing bits',
         perRowLabel: 'Checkboxes per row',
         totalHexLabel: 'Full result (hex)',
         footerNote: '100% client-side • Works offline via file:// without a server'
@@ -899,6 +982,8 @@
         heroSubtitle: 'Отмечайте биты чекбоксами — каждая строка и вся последовательность переводятся в шестнадцатеричный формат.',
         totalLabel: 'Общее количество чекбоксов',
         applyBtn: 'Применить',
+        cancelBtn: 'Отмена',
+        tailWarning: 'При уменьшении количества хвост данных будет стёрт',
         perRowLabel: 'Чекбоксов в строке',
         totalHexLabel: 'Общий результат (hex)',
         footerNote: '100% клиентская страница • Работает локально через file:// без сервера'
@@ -1128,9 +1213,12 @@
     const MAX_BITS = 4096;
     const inputTotal = document.getElementById('input-total');
     const btnApplyTotal = document.getElementById('btn-apply-total');
+    const totalWarning = document.getElementById('total-warning');
     const inputPerRow = document.getElementById('input-per-row');
     const tbody = document.getElementById('entropy-body');
     const totalHexEl = document.getElementById('total-hex');
+    const btnTotalApply = document.getElementById('btn-total-apply');
+    const btnTotalCancel = document.getElementById('btn-total-cancel');
 
     function clampInt(val, min, max, fallback) {
       const n = Number.parseInt(val, 10);
@@ -1145,6 +1233,22 @@
       return BigInt('0b' + bin).toString(16).padStart(Math.ceil(slice.length / 4), '0');
     }
 
+    function parseHexForBits(raw, bitLen) {
+      const trimmed = raw.trim();
+      const maxDigits = Math.ceil(bitLen / 4);
+      if (!trimmed || trimmed.length > maxDigits || !/^[0-9a-fA-F]+$/.test(trimmed)) return null;
+      const val = BigInt('0x' + trimmed);
+      if (val >= (1n << BigInt(bitLen))) return null;
+      return val;
+    }
+
+    function writeValToBits(val, start, bitLen) {
+      const bin = val.toString(2).padStart(bitLen, '0');
+      for (let i = 0; i < bitLen; i++) {
+        bits[start + i] = bin[i] === '1' ? 1 : 0;
+      }
+    }
+
     let totalBits = clampInt(getSetting('totalBits', 128), 1, MAX_BITS, 128);
     let perRow = clampInt(getSetting('perRow', 16), 1, MAX_BITS, 16);
     let bits = new Uint8Array(totalBits);
@@ -1156,13 +1260,35 @@
       totalBits = newTotal;
     }
 
+    function updateHexEditorState(input, applyBtn, cancelBtn, currentHex, bitLen) {
+      const raw = input.value;
+      const dirty = raw !== currentHex;
+      if (!dirty) {
+        applyBtn.disabled = true;
+        applyBtn.classList.remove('invalid');
+        cancelBtn.disabled = true;
+        return;
+      }
+      const valid = parseHexForBits(raw, bitLen) !== null;
+      applyBtn.disabled = !valid;
+      applyBtn.classList.toggle('invalid', !valid);
+      cancelBtn.disabled = false;
+    }
+
+    function syncTotalHexEditor() {
+      totalHexEl.value = bitsToHex(bits);
+      updateHexEditorState(totalHexEl, btnTotalApply, btnTotalCancel, totalHexEl.value, totalBits);
+    }
+
     function renderGrid() {
       const frag = document.createDocumentFragment();
       const rows = Math.ceil(totalBits / perRow);
       for (let r = 0; r < rows; r++) {
         const start = r * perRow;
         const end = Math.min(start + perRow, totalBits);
+        const len = end - start;
         const tr = document.createElement('tr');
+        tr.dataset.row = String(r);
 
         const tdNum = document.createElement('td');
         tdNum.className = 'row-num';
@@ -1183,29 +1309,131 @@
 
         const tdHex = document.createElement('td');
         tdHex.className = 'row-hex';
-        tdHex.dataset.rowHex = String(r);
-        tdHex.textContent = bitsToHex(bits.subarray(start, end));
 
+        const editWrap = document.createElement('div');
+        editWrap.className = 'hex-edit';
+
+        const hexInput = document.createElement('input');
+        hexInput.type = 'text';
+        hexInput.className = 'hex-input row-hex-input';
+        hexInput.autocomplete = 'off';
+        hexInput.spellcheck = false;
+        hexInput.style.width = `${Math.max(4, Math.ceil(len / 4) + 2)}ch`;
+        hexInput.value = bitsToHex(bits.subarray(start, end));
+        hexInput.setAttribute('aria-label', `Row ${r + 1} hex`);
+
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'hex-btn hex-apply';
+        applyBtn.dataset.i18n = 'applyBtn';
+        applyBtn.textContent = t('applyBtn');
+        applyBtn.disabled = true;
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'hex-btn hex-cancel';
+        cancelBtn.dataset.i18n = 'cancelBtn';
+        cancelBtn.textContent = t('cancelBtn');
+        cancelBtn.disabled = true;
+
+        editWrap.append(hexInput, applyBtn, cancelBtn);
+        tdHex.appendChild(editWrap);
         tr.append(tdNum, tdBits, tdHex);
         frag.appendChild(tr);
       }
       tbody.replaceChildren(frag);
-      totalHexEl.textContent = bitsToHex(bits);
+      syncTotalHexEditor();
+    }
+
+    function getRowContext(el) {
+      const tr = el.closest('tr');
+      if (!tr) return null;
+      const r = Number(tr.dataset.row);
+      const start = r * perRow;
+      const end = Math.min(start + perRow, totalBits);
+      return {
+        tr,
+        start,
+        end,
+        len: end - start,
+        input: tr.querySelector('.row-hex-input'),
+        applyBtn: tr.querySelector('.hex-apply'),
+        cancelBtn: tr.querySelector('.hex-cancel')
+      };
     }
 
     tbody.addEventListener('change', (e) => {
       const cb = e.target;
       if (!cb.classList.contains('bit-cb')) return;
       const idx = Number(cb.dataset.idx);
-      const row = Number(cb.dataset.row);
       bits[idx] = cb.checked ? 1 : 0;
 
-      const start = row * perRow;
-      const end = Math.min(start + perRow, totalBits);
-      const hexCell = tbody.querySelector(`[data-row-hex="${row}"]`);
-      if (hexCell) hexCell.textContent = bitsToHex(bits.subarray(start, end));
-      totalHexEl.textContent = bitsToHex(bits);
+      const ctx = getRowContext(cb);
+      if (ctx) {
+        const hex = bitsToHex(bits.subarray(ctx.start, ctx.end));
+        ctx.input.value = hex;
+        updateHexEditorState(ctx.input, ctx.applyBtn, ctx.cancelBtn, hex, ctx.len);
+      }
+      syncTotalHexEditor();
     });
+
+    tbody.addEventListener('input', (e) => {
+      if (!e.target.classList.contains('row-hex-input')) return;
+      const ctx = getRowContext(e.target);
+      if (!ctx) return;
+      const currentHex = bitsToHex(bits.subarray(ctx.start, ctx.end));
+      updateHexEditorState(ctx.input, ctx.applyBtn, ctx.cancelBtn, currentHex, ctx.len);
+    });
+
+    function applyRowHex(ctx) {
+      const val = parseHexForBits(ctx.input.value, ctx.len);
+      if (val === null) return;
+      writeValToBits(val, ctx.start, ctx.len);
+      const cbs = ctx.tr.querySelectorAll('.bit-cb');
+      for (let i = 0; i < cbs.length; i++) {
+        cbs[i].checked = bits[ctx.start + i] === 1;
+      }
+      const hex = bitsToHex(bits.subarray(ctx.start, ctx.end));
+      ctx.input.value = hex;
+      updateHexEditorState(ctx.input, ctx.applyBtn, ctx.cancelBtn, hex, ctx.len);
+      syncTotalHexEditor();
+    }
+
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hex-btn');
+      if (!btn || btn.disabled) return;
+      const ctx = getRowContext(btn);
+      if (!ctx) return;
+      if (btn.classList.contains('hex-apply')) {
+        applyRowHex(ctx);
+      } else if (btn.classList.contains('hex-cancel')) {
+        const hex = bitsToHex(bits.subarray(ctx.start, ctx.end));
+        ctx.input.value = hex;
+        updateHexEditorState(ctx.input, ctx.applyBtn, ctx.cancelBtn, hex, ctx.len);
+      }
+    });
+
+    tbody.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !e.target.classList.contains('row-hex-input')) return;
+      const ctx = getRowContext(e.target);
+      if (ctx && !ctx.applyBtn.disabled) applyRowHex(ctx);
+    });
+
+    function applyTotalHex() {
+      const val = parseHexForBits(totalHexEl.value, totalBits);
+      if (val === null) return;
+      writeValToBits(val, 0, totalBits);
+      renderGrid();
+    }
+
+    totalHexEl.addEventListener('input', () => {
+      updateHexEditorState(totalHexEl, btnTotalApply, btnTotalCancel, bitsToHex(bits), totalBits);
+    });
+    totalHexEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !btnTotalApply.disabled) applyTotalHex();
+    });
+    btnTotalApply.addEventListener('click', applyTotalHex);
+    btnTotalCancel.addEventListener('click', syncTotalHexEditor);
 
     function parsePendingTotal() {
       const n = Number.parseInt(inputTotal.value, 10);
@@ -1216,6 +1444,7 @@
     function updateApplyBtn() {
       const pending = parsePendingTotal();
       btnApplyTotal.disabled = pending === null || pending === totalBits;
+      totalWarning.hidden = pending === null || pending >= totalBits;
     }
 
     function applyTotal() {
