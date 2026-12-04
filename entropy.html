@@ -678,7 +678,7 @@
     }
 
     .row-hex-input {
-      width: 9ch;
+      width: 11.7ch;
       text-align: right;
     }
 
@@ -1318,7 +1318,7 @@
         hexInput.className = 'hex-input row-hex-input';
         hexInput.autocomplete = 'off';
         hexInput.spellcheck = false;
-        hexInput.style.width = `${Math.max(4, Math.ceil(len / 4) + 2)}ch`;
+        hexInput.style.width = `${(Math.max(4, Math.ceil(len / 4) + 2) * 1.3).toFixed(1)}ch`;
         hexInput.value = bitsToHex(bits.subarray(start, end));
         hexInput.setAttribute('aria-label', `Row ${r + 1} hex`);
 
