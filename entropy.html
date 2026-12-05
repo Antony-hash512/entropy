@@ -648,6 +648,17 @@
       cursor: pointer;
     }
 
+    .bit-sep {
+      display: inline-block;
+      width: 2px;
+      height: 22px;
+      margin: 0 5px;
+      vertical-align: middle;
+      background: var(--text-dim);
+      border-radius: 1px;
+      opacity: 0.65;
+    }
+
     .row-hex {
       white-space: nowrap;
       width: 1%;
@@ -876,7 +887,8 @@
         </div>
         <div class="field">
           <label for="input-per-row" data-i18n="perRowLabel">Checkboxes per row</label>
-          <input type="text" inputmode="numeric" id="input-per-row" autocomplete="off">
+          <input type="text" id="input-per-row" autocomplete="off">
+          <span class="field-warning" id="per-row-warning" hidden></span>
         </div>
       </div>
 
@@ -951,6 +963,8 @@
         cancelBtn: 'Cancel',
         tailWarning: 'Reducing the count will erase the trailing bits',
         perRowLabel: 'Checkboxes per row',
+        perRowExceedsWarning: 'Sum in "Checkboxes per row" cannot exceed "Total checkboxes"',
+        perRowSyntaxWarning: 'Enter positive integers separated by a single "+" (e.g. 2+3)',
         totalHexLabel: 'Full result (hex)',
         footerNote: '100% client-side • Works offline via file:// without a server'
       },
@@ -986,6 +1000,8 @@
         cancelBtn: 'Отмена',
         tailWarning: 'При уменьшении количества хвост данных будет стёрт',
         perRowLabel: 'Чекбоксов в строке',
+        perRowExceedsWarning: 'Сумма в «Чекбоксов в строке» не может превышать общее количество чекбоксов',
+        perRowSyntaxWarning: 'Укажите целые числа ≥ 1 через одиночный знак «+» (например, 2+3)',
         totalHexLabel: 'Общий результат (hex)',
         footerNote: '100% клиентская страница • Работает локально через file:// без сервера'
       }
@@ -1216,6 +1232,7 @@
     const btnApplyTotal = document.getElementById('btn-apply-total');
     const totalWarning = document.getElementById('total-warning');
     const inputPerRow = document.getElementById('input-per-row');
+    const perRowWarning = document.getElementById('per-row-warning');
     const tbody = document.getElementById('entropy-body');
     const totalHexEl = document.getElementById('total-hex');
     const btnTotalApply = document.getElementById('btn-total-apply');
@@ -1250,8 +1267,35 @@
       }
     }
 
+    function parsePerRowExpr(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return { error: 'empty' };
+      const parts = trimmed.split('+');
+      const groups = [];
+      let sum = 0;
+      for (const part of parts) {
+        const token = part.trim();
+        if (!/^[1-9]\d*$/.test(token)) return { error: 'syntax' };
+        const n = Number.parseInt(token, 10);
+        if (!Number.isFinite(n) || n < 1) return { error: 'syntax' };
+        groups.push(n);
+        sum += n;
+      }
+      return { groups, sum, normalized: groups.join('+') };
+    }
+
     let totalBits = clampInt(getSetting('totalBits', 128), 1, MAX_BITS, 128);
-    let perRow = clampInt(getSetting('perRow', 16), 1, MAX_BITS, 16);
+    let perRowGroups = [Math.min(16, totalBits)];
+    let perRowExpr = String(perRowGroups[0]);
+    {
+      const savedExpr = String(getSetting('perRow', '16'));
+      const parsed = parsePerRowExpr(savedExpr);
+      if (!parsed.error && parsed.sum <= totalBits) {
+        perRowGroups = parsed.groups;
+        perRowExpr = parsed.normalized;
+      }
+    }
+    let perRow = perRowGroups.reduce((a, b) => a + b, 0);
     let bits = new Uint8Array(totalBits);
 
     function resizeBits(newTotal) {
@@ -1284,6 +1328,12 @@
     function renderGrid() {
       const frag = document.createDocumentFragment();
       const rows = Math.ceil(totalBits / perRow);
+      const sepCols = new Set();
+      let acc = 0;
+      for (let g = 0; g < perRowGroups.length - 1; g++) {
+        acc += perRowGroups[g];
+        sepCols.add(acc);
+      }
       for (let r = 0; r < rows; r++) {
         const start = r * perRow;
         const end = Math.min(start + perRow, totalBits);
@@ -1298,6 +1348,12 @@
         const tdBits = document.createElement('td');
         tdBits.className = 'row-bits';
         for (let i = start; i < end; i++) {
+          if (sepCols.has(i - start)) {
+            const sep = document.createElement('span');
+            sep.className = 'bit-sep';
+            sep.setAttribute('aria-hidden', 'true');
+            tdBits.appendChild(sep);
+          }
           const cb = document.createElement('input');
           cb.type = 'checkbox';
           cb.className = 'bit-cb';
@@ -1448,6 +1504,18 @@
       totalWarning.hidden = pending === null || pending >= totalBits;
     }
 
+    function showPerRowWarning(i18nKey) {
+      if (!i18nKey) {
+        perRowWarning.hidden = true;
+        delete perRowWarning.dataset.i18n;
+        perRowWarning.textContent = '';
+        return;
+      }
+      perRowWarning.dataset.i18n = i18nKey;
+      perRowWarning.textContent = t(i18nKey);
+      perRowWarning.hidden = false;
+    }
+
     function applyTotal() {
       const pending = parsePendingTotal();
       if (pending === null || pending === totalBits) return;
@@ -1455,32 +1523,49 @@
       saveSetting('totalBits', totalBits);
       inputTotal.value = String(totalBits);
       updateApplyBtn();
+      if (perRow > totalBits) {
+        perRowGroups = [totalBits];
+        perRow = totalBits;
+        perRowExpr = String(totalBits);
+        saveSetting('perRow', perRowExpr);
+      }
+      handlePerRowInput(true);
       renderGrid();
     }
 
-    function handlePerRowInput() {
-      const nextPerRow = Number.parseInt(inputPerRow.value, 10);
-      if (Number.isFinite(nextPerRow) && nextPerRow >= 1) {
-        const clamped = Math.min(MAX_BITS, nextPerRow);
-        if (clamped !== perRow) {
-          perRow = clamped;
-          saveSetting('perRow', perRow);
-          renderGrid();
-        }
+    function handlePerRowInput(fromBlur = false) {
+      const raw = inputPerRow.value;
+      const parsed = parsePerRowExpr(raw);
+      if (parsed.error) {
+        const trailingSinglePlus = !fromBlur && !/\+\s*\+/.test(raw) && /^\s*[1-9]\d*(\s*\+\s*[1-9]\d*)*\s*\+\s*$/.test(raw);
+        showPerRowWarning(trailingSinglePlus ? null : 'perRowSyntaxWarning');
+        return;
+      }
+      if (parsed.sum > totalBits) {
+        showPerRowWarning('perRowExceedsWarning');
+        return;
+      }
+      showPerRowWarning(null);
+      if (fromBlur) inputPerRow.value = parsed.normalized;
+      if (parsed.normalized !== perRowExpr) {
+        perRowGroups = parsed.groups;
+        perRow = parsed.sum;
+        perRowExpr = parsed.normalized;
+        saveSetting('perRow', perRowExpr);
+        renderGrid();
       }
     }
 
     inputTotal.value = String(totalBits);
-    inputPerRow.value = String(perRow);
+    inputPerRow.value = perRowExpr;
     inputTotal.addEventListener('input', updateApplyBtn);
     inputTotal.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') applyTotal();
     });
     btnApplyTotal.addEventListener('click', applyTotal);
-    inputPerRow.addEventListener('input', handlePerRowInput);
-    inputPerRow.addEventListener('change', () => {
-      inputPerRow.value = String(perRow);
-    });
+    inputPerRow.addEventListener('input', () => handlePerRowInput(false));
+    inputPerRow.addEventListener('change', () => handlePerRowInput(true));
+    inputPerRow.addEventListener('blur', () => handlePerRowInput(true));
 
     updateApplyBtn();
     renderGrid();
