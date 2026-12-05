@@ -772,6 +772,12 @@
       font-weight: 600;
       color: var(--text-muted);
     }
+
+    .storage-note {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 0.25rem;
+    }
   </style>
 </head>
 
@@ -933,6 +939,7 @@
           <button type="button" class="hex-btn hex-cancel" id="btn-total-cancel" data-i18n="cancelBtn"
             disabled>Cancel</button>
         </div>
+        <p class="storage-note" data-i18n="entropyStorageNote">Only settings are saved in localStorage, not the entropy itself. To save your entropy, save the final hex value.</p>
       </div>
     </main>
     <!-- === MAIN CONTENT END === -->
@@ -994,6 +1001,7 @@
         perRowExceedsWarning: 'Sum in "Checkboxes per row" cannot exceed "Total checkboxes"',
         perRowSyntaxWarning: 'Enter positive integers separated by a single "+" (e.g. 2+3)',
         totalHexLabel: 'Full result (hex)',
+        entropyStorageNote: 'Only settings are saved in localStorage, not the entropy itself. To save your entropy, save the final hex value.',
         footerNote: '100% client-side • Works offline via file:// without a server'
       },
       ru: {
@@ -1031,6 +1039,7 @@
         perRowExceedsWarning: 'Сумма в «Чекбоксов в строке» не может превышать общее количество чекбоксов',
         perRowSyntaxWarning: 'Укажите целые числа ≥ 1 через одиночный знак «+» (например, 2+3)',
         totalHexLabel: 'Общий результат (hex)',
+        entropyStorageNote: 'В localStorage сохраняются только настройки, а не сама энтропия. Чтобы сохранить энтропию, сохраните итоговое hex-значение.',
         footerNote: '100% клиентская страница • Работает локально через file:// без сервера'
       }
     };
