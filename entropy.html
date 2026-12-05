@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +22,7 @@
         var eff = dark ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', eff);
         document.documentElement.style.colorScheme = eff;
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
   <style>
@@ -105,7 +106,9 @@
       --shadow-card: 0 10px 25px -6px rgba(15, 23, 42, 0.07), 0 0 0 1px var(--border-subtle);
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -336,12 +339,12 @@
       display: none;
     }
 
-    .custom-checkbox input:checked + .checkbox-box {
+    .custom-checkbox input:checked+.checkbox-box {
       background: var(--accent-gradient);
       border-color: var(--accent);
     }
 
-    .custom-checkbox input:checked + .checkbox-box svg {
+    .custom-checkbox input:checked+.checkbox-box svg {
       display: block;
     }
 
@@ -491,7 +494,7 @@
       outline-offset: 2px;
     }
 
-    .custom-checkbox input:focus-visible + .checkbox-box {
+    .custom-checkbox input:focus-visible+.checkbox-box {
       outline: 2px solid var(--border-focus);
       outline-offset: 2px;
     }
@@ -500,23 +503,30 @@
       .site-header {
         justify-content: center;
       }
+
       .header-controls {
         justify-content: center;
       }
+
       .controls-group {
         border-radius: 12px;
         justify-content: center;
       }
+
       .hero-title {
         font-size: 1.65rem;
       }
+
       .card {
         padding: 1.25rem;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+
+      *,
+      *::before,
+      *::after {
         transition: none !important;
       }
     }
@@ -616,7 +626,7 @@
       border-collapse: collapse;
     }
 
-    .entropy-table tr + tr {
+    .entropy-table tr+tr {
       border-top: 1px solid var(--border-subtle);
     }
 
@@ -764,6 +774,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="app-container">
     <!-- Top Header: Brand, Language Switcher, Theme Switcher, localStorage Controls -->
@@ -771,7 +782,8 @@
       <div class="header-left">
         <a href="#" class="brand">
           <span class="brand-mark" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               <polyline points="2 17 12 22 22 17"></polyline>
               <polyline points="2 12 12 17 22 12"></polyline>
@@ -781,7 +793,8 @@
         </a>
 
         <!-- Language Switcher (populated dynamically from I18N; EN & RU by default) -->
-        <div class="controls-group" id="lang-switcher" role="group" data-i18n-aria="langGroupAria" aria-label="Language">
+        <div class="controls-group" id="lang-switcher" role="group" data-i18n-aria="langGroupAria"
+          aria-label="Language">
           <button type="button" class="ctrl-btn lang-btn active" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="ctrl-btn lang-btn" data-lang="ru" aria-pressed="false">RU</button>
         </div>
@@ -790,9 +803,12 @@
       <div class="header-controls">
         <!-- Theme Switcher: Light, Dark, System (default), Day/Night -->
         <div class="control-wrap">
-          <div class="controls-group" id="theme-switcher" role="group" data-i18n-aria="themeGroupAria" aria-label="Theme">
-            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="light" data-i18n-title="themeLightTip" aria-pressed="false">
-              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="controls-group" id="theme-switcher" role="group" data-i18n-aria="themeGroupAria"
+            aria-label="Theme">
+            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="light" data-i18n-title="themeLightTip"
+              aria-pressed="false">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="5"></circle>
                 <line x1="12" y1="1" x2="12" y2="3"></line>
                 <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -806,15 +822,19 @@
               <span class="theme-label" data-i18n="themeLight">Light</span>
             </button>
 
-            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="dark" data-i18n-title="themeDarkTip" aria-pressed="false">
-              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="dark" data-i18n-title="themeDarkTip"
+              aria-pressed="false">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
               </svg>
               <span class="theme-label" data-i18n="themeDark">Dark</span>
             </button>
 
-            <button type="button" class="ctrl-btn theme-btn active" data-theme-mode="system" data-i18n-title="themeSystemTip" aria-pressed="true">
-              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="ctrl-btn theme-btn active" data-theme-mode="system"
+              data-i18n-title="themeSystemTip" aria-pressed="true">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                 <line x1="8" y1="21" x2="16" y2="21"></line>
                 <line x1="12" y1="17" x2="12" y2="21"></line>
@@ -822,8 +842,10 @@
               <span class="theme-label" data-i18n="themeSystem">System</span>
             </button>
 
-            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="daynight" data-i18n-title="themeDayNightTip" aria-pressed="false">
-              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="ctrl-btn theme-btn" data-theme-mode="daynight"
+              data-i18n-title="themeDayNightTip" aria-pressed="false">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v2"></path>
                 <path d="m4.93 4.93 1.41 1.41"></path>
                 <path d="m19.07 4.93-1.41 1.41"></path>
@@ -839,12 +861,14 @@
 
         <!-- localStorage Controls: Opt-out & Clear -->
         <div class="control-wrap">
-          <div class="controls-group storage-group" role="group" data-i18n-aria="storageGroupAria" aria-label="Settings storage">
+          <div class="controls-group storage-group" role="group" data-i18n-aria="storageGroupAria"
+            aria-label="Settings storage">
             <label class="ctrl-checkbox-label" for="cb-dont-save" data-i18n-title="dontSaveTip">
               <span class="custom-checkbox">
                 <input type="checkbox" id="cb-dont-save">
                 <span class="checkbox-box" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+                    stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
                 </span>
@@ -855,7 +879,8 @@
             <span class="ctrl-divider" aria-hidden="true"></span>
 
             <button type="button" class="ctrl-btn clear-btn" id="btn-clear-storage" data-i18n-title="clearStorageTip">
-              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"></polyline>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
               </svg>
@@ -883,7 +908,8 @@
             <input type="text" inputmode="numeric" id="input-total" autocomplete="off">
             <button type="button" class="apply-btn" id="btn-apply-total" data-i18n="applyBtn" disabled>Apply</button>
           </div>
-          <span class="field-warning" id="total-warning" data-i18n="tailWarning" hidden>Reducing the count will erase the trailing bits</span>
+          <span class="field-warning" id="total-warning" data-i18n="tailWarning" hidden>Reducing the count will erase
+            the trailing bits</span>
         </div>
         <div class="field">
           <label for="input-per-row" data-i18n="perRowLabel">Checkboxes per row</label>
@@ -902,8 +928,10 @@
         <label class="total-label" for="total-hex" data-i18n="totalHexLabel">Full result (hex)</label>
         <div class="hex-edit total-hex-edit">
           <input type="text" class="hex-input" id="total-hex" autocomplete="off" spellcheck="false">
-          <button type="button" class="hex-btn hex-apply" id="btn-total-apply" data-i18n="applyBtn" disabled>Apply</button>
-          <button type="button" class="hex-btn hex-cancel" id="btn-total-cancel" data-i18n="cancelBtn" disabled>Cancel</button>
+          <button type="button" class="hex-btn hex-apply" id="btn-total-apply" data-i18n="applyBtn"
+            disabled>Apply</button>
+          <button type="button" class="hex-btn hex-cancel" id="btn-total-cancel" data-i18n="cancelBtn"
+            disabled>Cancel</button>
         </div>
       </div>
     </main>
@@ -993,7 +1021,7 @@
         toastCleared: 'Сохранённые настройки удалены из localStorage',
         toastSaveOff: 'Сохранение настроек в localStorage отключено',
         toastSaveOn: 'Сохранение настроек в localStorage включено',
-        heroTitle: 'Перевод энтропии в 16-ричную',
+        heroTitle: 'Перевод физической энтропии из двоичной в 16-ричную',
         heroSubtitle: 'Отмечайте биты чекбоксами — каждая строка и вся последовательность переводятся в шестнадцатеричный формат.',
         totalLabel: 'Общее количество чекбоксов',
         applyBtn: 'Применить',
@@ -1019,10 +1047,10 @@
       try { return localStorage.getItem(key); } catch { return null; }
     }
     function rawSet(key, val) {
-      try { localStorage.setItem(key, val); } catch {}
+      try { localStorage.setItem(key, val); } catch { }
     }
     function rawRemove(key) {
-      try { localStorage.removeItem(key); } catch {}
+      try { localStorage.removeItem(key); } catch { }
     }
 
     let isSaveDisabled = rawGet(NOSAVE_KEY) === '1';
@@ -1071,7 +1099,7 @@
       try {
         const urlLang = (new URLSearchParams(location.search).get('lang') || '').toLowerCase().trim();
         if (isValidLang(urlLang)) return urlLang;
-      } catch {}
+      } catch { }
       const saved = getSetting('lang', '');
       return isValidLang(saved) ? saved : CONFIG.defaultLang;
     }
@@ -1108,7 +1136,7 @@
           const url = new URL(location.href);
           url.searchParams.set('lang', lang);
           history.replaceState(null, '', url.toString());
-        } catch {}
+        } catch { }
       }
 
       document.documentElement.lang = lang;
@@ -1571,4 +1599,5 @@
     renderGrid();
   </script>
 </body>
+
 </html>
